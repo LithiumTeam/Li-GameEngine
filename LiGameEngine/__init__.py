@@ -4,6 +4,7 @@
 ### By : MACsepehri | Li-Team
 
 import LiGameEngine.error as err
+import LiGameEngine.object as Object
 import pygame, sys
 
 class LiGameEngine:
@@ -33,12 +34,14 @@ class LiGameEngine:
 
 
     def loadImage(self, image_path, resize=(0, 0), render=False, pos=(0, 0), middle=(False, False)):
-
-        image = pygame.image.load(image_path)
-
+        image = None
         if isinstance(resize, tuple) and len(resize) == 2:
             if resize != (0, 0):
-                image = pygame.transform.scale(image, resize)
+                image = Object.Image(self.win, image_path, resize)
+            else:
+                image = Object.Image(self.win, image_path)
+        else:
+            image = Object.Image(self.win, image_path)
 
         if not render:
             return image
@@ -46,14 +49,23 @@ class LiGameEngine:
         x, y = pos
 
         if middle[0]:
-            x = (self.displayInfo.get_w - image.get_width()) // 2
+            x = (self.displayInfo.current_w - image.getWidth) // 2
 
         if middle[1]:
-            y = (self.displayInfo.get_h - image.get_height()) // 2
+            y = (self.displayInfo.current_h - image.getHeight) // 2
 
-        self.win.blit(image, (x, y))
+        image.render((x,y))
 
-        return image
+    def renderImage(self, obj, pos=(0,0), middle=(False,False)):
+        x, y = pos
+
+        if middle[0]:
+            x = (self.displayInfo.get_w - obj.get_width()) // 2
+
+        if middle[1]:
+            y = (self.displayInfo.get_h - obj.get_height()) // 2
+
+        obj.render((x,y))
 
     def setBackgroundColor(self, rgb=(255,255,255), hex='#fff'):
         try:
