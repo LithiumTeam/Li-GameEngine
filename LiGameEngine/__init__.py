@@ -28,6 +28,52 @@ class LiGameEngine:
         if not (isinstance(fps,int)):
             raise err.InvalidFpsType('Invalid FPS type, it must be int.')
         self.fps = fps
+        self.displayInfo = pygame.display.Info()
+
+
+
+    def loadImage(self, image_path, resize=(0, 0), render=False, pos=(0, 0), middle=(False, False)):
+
+        image = pygame.image.load(image_path)
+
+        if isinstance(resize, tuple) and len(resize) == 2:
+            if resize != (0, 0):
+                image = pygame.transform.scale(image, resize)
+
+        if not render:
+            return image
+
+        x, y = pos
+
+        if middle[0]:
+            x = (self.displayInfo.get_w - image.get_width()) // 2
+
+        if middle[1]:
+            y = (self.displayInfo.get_h - image.get_height()) // 2
+
+        self.win.blit(image, (x, y))
+
+        return image
+
+    def setBackgroundColor(self, rgb=(255,255,255), hex='#fff'):
+        try:
+            if isinstance(rgb,tuple):
+                try:
+                    if len(rgb) == 3:
+                        try: self.win.fill(rgb)
+                        except: raise err.InvalidRgbColor('Invalid rgb color, it must be a tuple with 3 int starts from 0 up to 255.')
+                except:
+                    pass
+            else:
+                try: self.win.fill(hex)
+                except: raise err.InvalidHexColor('Invalid hex color, it must be a str that starts with a "#" with minimum 3 number/int up to 6.')
+        except:
+            pass
+
+    def setBackgroundImage(self, image_path, pos=(0,0), middle=(False,False), resize=(0,0)):
+        self.loadImage(image_path, resize, True, pos, middle)
+
+
 
     def run(self, update_func=lambda:..., event_func=lambda:..., exit_func=lambda:...) -> None:
         while True:
@@ -40,8 +86,12 @@ class LiGameEngine:
             # body of the game is here
             update_func()
             pygame.display.update()
+            self.clock.tick(self.fps)
 
 
     # available variables
     @property
     def getEvent(self): return self.event
+
+    @property
+    def getFps(self): return self.fps

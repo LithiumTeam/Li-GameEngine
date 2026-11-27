@@ -1,4 +1,4 @@
 from LiGameEngine import LiGameEngine
 
 app = LiGameEngine()
-app.run()
+app.run(lambda: app.setBackgroundColor(None,'#fafafa'))
