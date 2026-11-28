@@ -7,6 +7,8 @@ import LiGameEngine.error as err
 import LiGameEngine.object as Object
 import pygame, sys
 
+pygame.init()
+
 class LiGameEngine:
     """
         The main class of the LiGameEngine. In this class you will create the base of your game.
@@ -29,7 +31,7 @@ class LiGameEngine:
         if not (isinstance(fps,int)):
             raise err.InvalidFpsType('Invalid FPS type, it must be int.')
         self.fps = fps
-        self.displayInfo = pygame.display.Info()
+        self.__displayInfo = pygame.display.Info()
 
 
 
@@ -49,21 +51,26 @@ class LiGameEngine:
         x, y = pos
 
         if middle[0]:
-            x = (self.displayInfo.current_w - image.getWidth) // 2
+            x = (self.__displayInfo.current_w - image.getWidth) // 2
 
         if middle[1]:
-            y = (self.displayInfo.current_h - image.getHeight) // 2
+            y = (self.__displayInfo.current_h - image.getHeight) // 2
 
         image.render((x,y))
+
+    def loadRect(self, x, y, width, height, color, render=True):
+        rect = Object.Rect(self.win, x, y, width, height, color)
+        if render: rect.render()
+        else: return rect
 
     def renderImage(self, obj, pos=(0,0), middle=(False,False)):
         x, y = pos
 
         if middle[0]:
-            x = (self.displayInfo.get_w - obj.get_width()) // 2
+            x = (self.__displayInfo.get_w - obj.get_width()) // 2
 
         if middle[1]:
-            y = (self.displayInfo.get_h - obj.get_height()) // 2
+            y = (self.__displayInfo.get_h - obj.get_height()) // 2
 
         obj.render((x,y))
 
@@ -107,3 +114,9 @@ class LiGameEngine:
 
     @property
     def getFps(self): return self.fps
+
+    @property
+    def getDisplayInfo(self): return self.__displayInfo
+
+    @property
+    def getSurface(self): return self.win
