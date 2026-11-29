@@ -34,7 +34,6 @@ class LiGameEngine:
         self.__displayInfo = pygame.display.Info()
 
 
-
     def loadImage(self, image_path, resize=(0, 0), render=False, pos=(0, 0), middle=(False, False)):
         image = None
         if isinstance(resize, tuple) and len(resize) == 2:
@@ -45,9 +44,6 @@ class LiGameEngine:
         else:
             image = Object.Image(self.win, image_path)
 
-        if not render:
-            return image
-
         x, y = pos
 
         if middle[0]:
@@ -56,7 +52,12 @@ class LiGameEngine:
         if middle[1]:
             y = (self.__displayInfo.current_h - image.getHeight) // 2
 
-        image.render((x,y))
+        image.setPos((x, y))
+
+        if not render:
+            return image
+
+        image.render()
 
     def loadRect(self, x, y, width, height, color, render=True):
         rect = Object.Rect(self.win, x, y, width, height, color)
@@ -67,10 +68,10 @@ class LiGameEngine:
         x, y = pos
 
         if middle[0]:
-            x = (self.__displayInfo.get_w - obj.get_width()) // 2
+            x = (self.__displayInfo.current_w - obj.getWidth) // 2
 
         if middle[1]:
-            y = (self.__displayInfo.get_h - obj.get_height()) // 2
+            y = (self.__displayInfo.current_h - obj.getHeight) // 2
 
         obj.render((x,y))
 
