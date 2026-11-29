@@ -27,6 +27,17 @@ class BaseObject:
             'moveDirection': move_direction
         })
 
+    def collideRect(self, target_object, func=None, *args):
+        rect1 = self.getRect()
+        rect2 = target_object.getRect()
+
+        result = rect1.colliderect(rect2)
+
+        if result and func is not None:
+            func(*args)
+
+        return result
+
     def update(self, speed):
         getPressed = pygame.key.get_pressed()
         for keyData in self.movementKeys:
@@ -69,6 +80,9 @@ class Object(BaseObject):
 
     def __init__(self, win, obj, pos=(0, 0)) -> None:
         super().__init__(win, obj, pos)
+
+    def render(self, func, *args):
+        func(*args)
 
 
 class Image(BaseObject):
