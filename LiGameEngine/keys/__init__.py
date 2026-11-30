@@ -51,8 +51,6 @@ KEYS = {
     "CAPSLOCK": pygame.K_CAPSLOCK,
     "NUMLOCK": pygame.K_NUMLOCK,
     "SCROLLLOCK": pygame.K_SCROLLLOCK,
-
-    # Other
     "PRINTSCREEN": pygame.K_PRINTSCREEN,
     "PAUSE": pygame.K_PAUSE,
     "MENU": pygame.K_MENU,

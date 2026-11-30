@@ -59,8 +59,8 @@ class LiGameEngine:
 
         image.render()
 
-    def loadRect(self, x, y, width, height, color, render=True):
-        rect = Object.Rect(self.win, x, y, width, height, color)
+    def loadRect(self, x, y, width, height, color, render=True, set_inside=False):
+        rect = Object.Rect(self.win, x, y, width, height, color, set_inside)
         if render: rect.render()
         else: return rect
 

@@ -3,7 +3,7 @@
 ### in this engine you can write less code!
 ### By : MACsepehri | Li-Team
 
-import pygame
+import pygame, os
 import LiGameEngine.keys as keys
 
 pygame.init()
@@ -15,9 +15,10 @@ class BaseObject:
         this work.
     """
 
-    def __init__(self, win, obj, pos=(0, 0)) -> None:
+    def __init__(self, win, obj, pos=(0, 0), set_inside=False):
         self.win = win
         self.obj = obj
+        self.set_inside = set_inside
         self.movementKeys = []
         self.setPos(pos)
 
@@ -28,29 +29,47 @@ class BaseObject:
         })
 
     def collideRect(self, target_object, func=None, *args):
-        rect1 = self.getRect()
-        rect2 = target_object.getRect()
+        result = self.getRect.colliderect(target_object.getRect)
 
-        result = rect1.colliderect(rect2)
-
-        if result and func is not None:
+        if result and callable(func):
             func(*args)
 
         return result
 
     def update(self, speed):
         getPressed = pygame.key.get_pressed()
+
         for keyData in self.movementKeys:
-            key = keys.KEYS.get(keyData['keyName'], keyData['keyName'])
+            key = keys.KEYS.get(
+                keyData['keyName'],
+                keyData['keyName']
+            )
+
             if getPressed[key]:
-                if keyData['moveDirection'] == 'up':
+                direction = keyData['moveDirection']
+
+                if direction == 'up':
                     self.pos[1] -= speed
-                elif keyData['moveDirection'] == 'down':
+                elif direction == 'down':
                     self.pos[1] += speed
-                elif keyData['moveDirection'] == 'right':
+                elif direction == 'right':
                     self.pos[0] += speed
-                elif keyData['moveDirection'] == 'left':
+                elif direction == 'left':
                     self.pos[0] -= speed
+
+        if self.set_inside:
+            rect = self.getRect
+
+            self.pos[0] = max(
+                0,
+                min(self.pos[0], self.win.get_width() - rect.width)
+            )
+
+            self.pos[1] = max(
+                0,
+                min(self.pos[1], self.win.get_height() - rect.height)
+            )
+
         self._syncPosition()
 
     def setPos(self, pos):
@@ -64,13 +83,25 @@ class BaseObject:
     def getRect(self) -> pygame.Rect:
         if isinstance(self.obj, pygame.Rect):
             return self.obj
-        return pygame.Rect(self.pos[0], self.pos[1], self.getWidth, self.getHeight)
+
+        return pygame.Rect(
+            self.pos[0],
+            self.pos[1],
+            self.getWidth,
+            self.getHeight
+        )
 
     @property
-    def getWidth(self) -> int: return self.obj.get_width()
+    def getWidth(self) -> int:
+        if isinstance(self.obj, pygame.Rect):
+            return self.obj.width
+        return self.obj.get_width()
 
     @property
-    def getHeight(self) -> int: return self.obj.get_height()
+    def getHeight(self) -> int:
+        if isinstance(self.obj, pygame.Rect):
+            return self.obj.height
+        return self.obj.get_height()
 
 
 class Object(BaseObject):
@@ -90,11 +121,14 @@ class Image(BaseObject):
         Any image that you see in game made by this class!
     """
 
-    def __init__(self, win, image_path, resize=(0, 0)) -> None:
+    def __init__(self, win, image_path, resize=(0, 0), set_inside=False) -> None:
+        if not os.path.exists(image_path):
+            raise FileNotFoundError('The given path for image not found.')
+
         obj = pygame.image.load(image_path)
         if resize != (0, 0):
             obj = pygame.transform.scale(obj, resize)
-        super().__init__(win, obj, (0, 0))
+        super().__init__(win, obj, (0, 0), set_inside)
 
     def render(self, pos=None) -> None:
         if pos is not None:
@@ -106,9 +140,9 @@ class Rect(BaseObject):
         Any rect that you see in game made by this class!
     """
 
-    def __init__(self, win, x, y, width, height, color) -> None:
+    def __init__(self, win, x, y, width, height, color, set_inside=False) -> None:
         self.color = color
-        super().__init__(win, pygame.Rect(int(x), int(y), int(width), int(height)), (x, y))
+        super().__init__(win, pygame.Rect(int(x), int(y), int(width), int(height)), (x, y), set_inside)
 
     def _syncPosition(self):
         self.obj.topleft = self.pos

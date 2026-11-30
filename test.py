@@ -2,7 +2,7 @@ from LiGameEngine import LiGameEngine
 
 app = LiGameEngine()
 
-rect = app.loadRect(100, 200, 64, 64, 'blue', render=False)
+rect = app.loadRect(100, 200, 64, 64, 'blue', render=False,set_inside=True)
 rect.addMovementKey('W', 'up')
 rect.addMovementKey('S', 'down')
 rect.addMovementKey('A', 'left')
