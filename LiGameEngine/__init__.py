@@ -75,6 +75,17 @@ class LiGameEngine:
 
         obj.render((x,y))
 
+    def renderText(self, text, color, font=None, pos=(0,0), middle=(False,False)):
+        obj = Object.Text(self.win, font, pos)
+        obj.create(text, color)
+
+        x, y = pos
+        if middle[0]:
+            x = (self.__displayInfo.current_w - obj.getWidth) // 2
+        if middle[1]:
+            y = (self.__displayInfo.current_h - obj.getHeight) // 2
+        obj.render((x, y))
+
     def setBackgroundColor(self, rgb=(255,255,255), hex='#fff'):
         try:
             if isinstance(rgb,tuple):

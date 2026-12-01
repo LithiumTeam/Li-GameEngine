@@ -77,7 +77,7 @@ class BaseObject:
         self._syncPosition()
 
     def _syncPosition(self):
-        pass
+        self.obj.topleft = self.pos
 
     @property
     def getRect(self) -> pygame.Rect:
@@ -144,10 +144,56 @@ class Rect(BaseObject):
         self.color = color
         super().__init__(win, pygame.Rect(int(x), int(y), int(width), int(height)), (x, y), set_inside)
 
-    def _syncPosition(self):
-        self.obj.topleft = self.pos
-
     def render(self, pos=None) -> None:
         if pos is not None:
             self.setPos(pos)
         pygame.draw.rect(self.win, self.color, self.obj)
+
+class Text(BaseObject):
+    """
+        Any text that you see in game made by this class!
+    """
+
+    def __init__(self, win, font, pos):
+        if font is None:
+            font = pygame.font.Font(None, 20)
+        self.font = font
+        self.obj = None
+        super().__init__(win, self.obj, pos)
+
+    def _syncPosition(self):
+        # A Text object holds a surface, not a rect, so there is nothing
+        # to keep in sync here. Position is applied to the window at blit time.
+        pass
+
+    def create(self, text, color):
+        if isinstance(self.font, Font):
+            self.obj = self.font.render(text, color)
+        else:
+            self.obj = self.font.render(text, True, color)
+
+    def render(self, pos=None):
+        if pos is not None:
+            self.setPos(pos)
+        self.win.blit(self.obj, self.pos)
+
+class Font:
+    """
+        For loading any fonts from your system or a file,
+        you need to use this class.
+    """
+
+    def __init__(self, win, font='', systemFont=False, fontSize=20):
+        self.win = win
+        if font == '' and not systemFont:
+            raise ValueError('Unexcpected values, both of them are invalid!')
+        if systemFont:
+            self.font = pygame.font.SysFont(font, fontSize)
+        else:
+            try:
+                self.font = pygame.font.Font(font, fontSize)
+            except:
+                raise ValueError('Please enter a valid font path.')
+
+    def render(self, text, color='white'):
+        return self.font.render(text, True, color)
